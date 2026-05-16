@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumière Beauty — Belleza que inspira</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:    #e8577a;
+      --rose-dk: #c73e5f;
+      --blush:   #f9dde5;
+      --gold:    #c9a96e;
+      --gold-lt: #f5e8d3;
+      --dark:    #2b1a22;
+      --mid:     #5c3d4a;
+      --light:   #fff9fb;
+      --gray:    #7a6570;
+      --white:   #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; width: 100%; }
+    ul  { list-style: none; }
+
+    /* ── Utilities ── */
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+    .section-title {
+      text-align: center;
+      margin-bottom: 0.4rem;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--gray);
+      margin-bottom: 2.8rem;
+      font-size: 1rem;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--gold-lt);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      margin-bottom: 0.6rem;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid #f0dde5;
+      box-shadow: 0 2px 12px rgba(200,80,100,.08);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--rose);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--gold); }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--mid);
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .nav-actions { display: flex; align-items: center; gap: 1rem; }
+    .btn-nav {
+      background: var(--rose);
+      color: var(--white);
+      padding: 0.5rem 1.3rem;
+      border-radius: 25px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-nav:hover { background: var(--rose-dk); }
+    .cart-icon { font-size: 1.3rem; cursor: pointer; position: relative; }
+    .cart-badge {
+      position: absolute;
+      top: -6px; right: -8px;
+      background: var(--rose);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      border-radius: 50%;
+      width: 16px; height: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #fde8ef 0%, #fff5e0 55%, #fce8f3 100%);
+      padding: 5rem 1.5rem 4rem;
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .hero-copy { flex: 1; }
+    .hero-copy .headline {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--dark);
+      margin-bottom: 1.2rem;
+    }
+    .hero-copy .headline em { color: var(--rose); font-style: normal; }
+    .hero-copy p {
+      font-size: 1.1rem;
+      color: var(--gray);
+      max-width: 480px;
+      margin-bottom: 2rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--rose);
+      color: #fff;
+      padding: 0.85rem 2rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: background 0.2s, transform 0.15s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--rose-dk); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--rose);
+      padding: 0.85rem 2rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: 2px solid var(--rose);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { background: var(--rose); color: #fff; }
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+    .hero-stat strong { display: block; font-size: 1.6rem; color: var(--rose); font-weight: 800; }
+    .hero-stat span   { font-size: 0.82rem; color: var(--gray); }
+    .hero-visual {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+    .hero-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(200,80,100,.15);
+      width: 320px;
+      position: relative;
+    }
+    .hero-card .badge-offer {
+      position: absolute;
+      top: -14px; right: 20px;
+      background: var(--gold);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.9rem;
+      border-radius: 20px;
+    }
+    .hero-emoji { font-size: 5rem; text-align: center; margin-bottom: 1rem; }
+    .hero-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 0.3rem; }
+    .hero-card .price {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--rose);
+    }
+    .hero-card .price-old {
+      font-size: 0.9rem;
+      color: var(--gray);
+      text-decoration: line-through;
+      margin-left: 0.4rem;
+    }
+    .stars { color: var(--gold); font-size: 1rem; margin: 0.5rem 0 1rem; }
+    .btn-add {
+      width: 100%;
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-add:hover { background: var(--rose-dk); }
+
+    /* ── BANNER STRIP ── */
+    .strip {
+      background: var(--rose);
+      color: #fff;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.65rem 1rem;
+      letter-spacing: 0.5px;
+    }
+    .strip span { margin: 0 1.5rem; }
+
+    /* ── CATEGORÍAS ── */
+    .categories { padding: 4.5rem 0; background: var(--white); }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.2rem;
+    }
+    .cat-card {
+      background: var(--light);
+      border: 1.5px solid #f0dde5;
+      border-radius: 18px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .cat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(232,87,122,.12);
+      border-color: var(--rose);
+    }
+    .cat-emoji { font-size: 2.4rem; margin-bottom: 0.6rem; }
+    .cat-card h4 { font-size: 0.92rem; font-weight: 700; color: var(--mid); }
+    .cat-card p  { font-size: 0.78rem; color: var(--gray); margin-top: 0.2rem; }
+
+    /* ── PRODUCTOS DESTACADOS ── */
+    .products { padding: 4.5rem 0; background: var(--blush); }
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .prod-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .prod-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(200,80,100,.14); }
+    .prod-img {
+      background: linear-gradient(135deg, #fde8ef, #fff5e0);
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+    }
+    .prod-label {
+      position: absolute;
+      top: 12px; left: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+    .label-new  { background: #4caf50; color: #fff; }
+    .label-sale { background: var(--rose); color: #fff; }
+    .label-top  { background: var(--gold); color: #fff; }
+    .prod-body { padding: 1.2rem; }
+    .prod-brand { font-size: 0.75rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+    .prod-name  { font-size: 1rem; font-weight: 700; color: var(--dark); margin: 0.25rem 0 0.5rem; }
+    .prod-stars { color: var(--gold); font-size: 0.85rem; }
+    .prod-reviews { color: var(--gray); font-size: 0.75rem; margin-left: 0.3rem; }
+    .prod-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.9rem;
+    }
+    .prod-price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--rose);
+    }
+    .prod-old {
+      font-size: 0.82rem;
+      color: var(--gray);
+      text-decoration: line-through;
+      display: block;
+      line-height: 1;
+    }
+    .btn-cart {
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-cart:hover { background: var(--rose-dk); }
+
+    /* ── BENEFICIOS ── */
+    .benefits { padding: 4rem 0; background: var(--white); }
+    .ben-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+    .ben-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+    .ben-grid h4 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 0.4rem; }
+    .ben-grid p  { font-size: 0.88rem; color: var(--gray); }
+
+    /* ── OFERTA ESPECIAL ── */
+    .offer-banner {
+      background: linear-gradient(135deg, var(--rose) 0%, #c73e5f 40%, #9b2335 100%);
+      color: #fff;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .offer-banner h2 { font-size: 2.2rem; font-weight: 900; margin-bottom: 0.6rem; }
+    .offer-banner p  { font-size: 1.05rem; opacity: 0.9; margin-bottom: 1.8rem; }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .cd-box {
+      background: rgba(255,255,255,.18);
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      min-width: 70px;
+    }
+    .cd-box strong { display: block; font-size: 2rem; font-weight: 900; line-height: 1; }
+    .cd-box span   { font-size: 0.72rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
+    .btn-offer {
+      background: #fff;
+      color: var(--rose);
+      padding: 0.9rem 2.5rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .btn-offer:hover { transform: scale(1.04); }
+
+    /* ── TESTIMONIOS ── */
+    .testimonials { padding: 4.5rem 0; background: var(--blush); }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+    }
+    .test-card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 1.8rem;
+      box-shadow: 0 4px 18px rgba(0,0,0,.06);
+    }
+    .test-stars { color: var(--gold); font-size: 1rem; margin-bottom: 0.8rem; }
+    .test-card p { font-size: 0.93rem; color: var(--mid); line-height: 1.7; margin-bottom: 1.2rem; font-style: italic; }
+    .test-author { display: flex; align-items: center; gap: 0.8rem; }
+    .test-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      color: #fff;
+      font-weight: 700;
+    }
+    .test-author h5  { font-size: 0.92rem; font-weight: 700; color: var(--dark); }
+    .test-author span{ font-size: 0.78rem; color: var(--gray); }
+
+    /* ── NEWSLETTER ── */
+    .newsletter {
+      padding: 4rem 2rem;
+      background: var(--dark);
+      text-align: center;
+      color: #fff;
+    }
+    .newsletter h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .newsletter p  { color: #c9b0bb; margin-bottom: 1.8rem; }
+    .nl-form { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+    .nl-form input {
+      padding: 0.85rem 1.5rem;
+      border-radius: 30px;
+      border: none;
+      font-size: 0.95rem;
+      width: 300px;
+      outline: none;
+    }
+    .nl-form button {
+      background: var(--rose);
+      color: #fff;
+      padding: 0.85rem 2rem;
+      border-radius: 30px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .nl-form button:hover { background: var(--rose-dk); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #1e1016;
+      color: #c9b0bb;
+      padding: 3rem 1.5rem 1.5rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 2rem;
+      max-width: 1180px;
+      margin: 0 auto 2rem;
+    }
+    .footer-brand .logo { font-size: 1.4rem; margin-bottom: 0.8rem; }
+    .footer-brand p { font-size: 0.85rem; line-height: 1.7; max-width: 240px; }
+    .footer-col h5 {
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+    .footer-col li { font-size: 0.84rem; margin-bottom: 0.5rem; cursor: pointer; }
+    .footer-col li:hover { color: var(--rose); }
+    .footer-bottom {
+      max-width: 1180px;
+      margin: 0 auto;
+      border-top: 1px solid #3a2030;
+      padding-top: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .social-links { display: flex; gap: 0.8rem; }
+    .social-links a {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #3a2030;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .social-links a:hover { background: var(--rose); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .hero { flex-direction: column; padding: 3rem 1.5rem; gap: 2rem; }
+      .hero-visual { display: none; }
+      .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── STRIP ── -->
+<div class="strip">
+  <span>✨ Envío GRATIS en compras mayores a $35</span>
+  <span>💳 Pago seguro garantizado</span>
+  <span>🌿 Productos 100% originales</span>
+</div>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Lumière<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#categorias">Categorías</a></li>
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#oferta">Ofertas</a></li>
+      <li><a href="#testimonios">Reseñas</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="cart-icon">🛒<span class="cart-badge">3</span></div>
+      <button class="btn-nav">Ingresar</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section>
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="tag">✦ Nueva colección 2025</div>
+      <h1 class="headline">
+        Tu belleza,<br><em>tu mejor versión</em>
+      </h1>
+      <p>
+        Descubre cosméticos de alta calidad que realzan tu esencia natural.
+        Cuídate con productos pensados para ti, a precios accesibles en Ecuador.
+      </p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})">
+          Comprar ahora
+        </button>
+        <button class="btn-outline" onclick="document.getElementById('categorias').scrollIntoView({behavior:'smooth'})">
+          Ver categorías
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>+5.000</strong><span>clientas felices</span></div>
+        <div class="hero-stat"><strong>+300</strong><span>productos</span></div>
+        <div class="hero-stat"><strong>4.9★</strong><span>valoración</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="badge-offer">⭐ Más vendido</div>
+        <div class="hero-emoji">💄</div>
+        <h3>Kit Labial Premium</h3>
+        <div class="stars">★★★★★</div>
+        <div>
+          <span class="price">$18.90</span>
+          <span class="price-old">$28.00</span>
+        </div>
+        <p style="font-size:.82rem;color:#7a6570;margin:.6rem 0 1rem;">Set de 3 labiales larga duración — tonos nude, rojo y coral</p>
+        <button class="btn-add">🛒 Agregar al carrito</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORÍAS ── -->
+<section class="categories" id="categorias">
+  <div class="container">
+    <div class="tag">Explora</div>
+    <h2 class="section-title">¿Qué estás buscando?</h2>
+    <p class="section-sub">Desde cuidado facial hasta fragancias irresistibles</p>
+    <div class="cat-grid">
+      <div class="cat-card">
+        <div class="cat-emoji">💄</div>
+        <h4>Maquillaje</h4>
+        <p>Labiales, bases, sombras</p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-emoji">🧴</div>
+        <h4>Cuidado facial</h4>
+        <p>Sérum, cremas, limpieza</p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-emoji">🌸</div>
+        <h4>Fragancias</h4>
+        <p>Perfumes y body splash</p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-emoji">💅</div>
+        <h4>Uñas</h4>
+        <p>Esmaltes y accesorios</p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-emoji">💆</div>
+        <h4>Cabello</h4>
+        <p>Mascarillas y tratamientos</p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-emoji">🧼</div>
+        <h4>Cuerpo</h4>
+        <p>Cremas y exfoliantes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRODUCTOS ── -->
+<section class="products" id="productos">
+  <div class="container">
+    <div class="tag">Bestsellers</div>
+    <h2 class="section-title">Productos más amados</h2>
+    <p class="section-sub">Escogidos por miles de mujeres en todo Ecuador</p>
+    <div class="prod-grid">
+
+      <div class="prod-card">
+        <div class="prod-img">
+          💄
+          <span class="prod-label label-top">Top</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">Lumière Collection</div>
+          <div class="prod-name">Labial Mate Larga Duración</div>
+          <div><span class="prod-stars">★★★★★</span><span class="prod-reviews">(248)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$12.50</span>
+              <span class="prod-price">$8.90</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          ✨
+          <span class="prod-label label-new">Nuevo</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">GlowSkin</div>
+          <div class="prod-name">Sérum Vitamina C + Retinol</div>
+          <div><span class="prod-stars">★★★★★</span><span class="prod-reviews">(183)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$32.00</span>
+              <span class="prod-price">$24.50</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          🌸
+          <span class="prod-label label-sale">-35%</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">Rose Parfums</div>
+          <div class="prod-name">Perfume Floral 50 ml</div>
+          <div><span class="prod-stars">★★★★☆</span><span class="prod-reviews">(97)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$38.00</span>
+              <span class="prod-price">$24.90</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          👁️
+          <span class="prod-label label-top">Top</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">Lumière Collection</div>
+          <div class="prod-name">Paleta Sombras 12 tonos</div>
+          <div><span class="prod-stars">★★★★★</span><span class="prod-reviews">(321)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$28.00</span>
+              <span class="prod-price">$19.90</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          🧴
+          <span class="prod-label label-new">Nuevo</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">PureSkin</div>
+          <div class="prod-name">Crema Hidratante FPS 30</div>
+          <div><span class="prod-stars">★★★★★</span><span class="prod-reviews">(145)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$22.00</span>
+              <span class="prod-price">$15.90</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          💅
+          <span class="prod-label label-sale">-20%</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">ColorNails</div>
+          <div class="prod-name">Set Esmaltes Gel — 6 uds.</div>
+          <div><span class="prod-stars">★★★★☆</span><span class="prod-reviews">(78)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$18.00</span>
+              <span class="prod-price">$14.40</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          💆
+          <span class="prod-label label-top">Top</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">HairLux</div>
+          <div class="prod-name">Mascarilla Reparadora 300 g</div>
+          <div><span class="prod-stars">★★★★★</span><span class="prod-reviews">(209)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$16.50</span>
+              <span class="prod-price">$11.90</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-img">
+          🌟
+          <span class="prod-label label-new">Nuevo</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-brand">GlowSkin</div>
+          <div class="prod-name">Base de Maquillaje Full Cover</div>
+          <div><span class="prod-stars">★★★★★</span><span class="prod-reviews">(167)</span></div>
+          <div class="prod-footer">
+            <div>
+              <span class="prod-old">$26.00</span>
+              <span class="prod-price">$18.50</span>
+            </div>
+            <button class="btn-cart">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── BENEFICIOS ── -->
+<section class="benefits">
+  <div class="container">
+    <div class="ben-grid">
+      <div>
+        <div class="ben-icon">🚚</div>
+        <h4>Envío rápido</h4>
+        <p>Entrega en 24–48 h en Quito y Guayaquil. A nivel nacional en 3–5 días.</p>
+      </div>
+      <div>
+        <div class="ben-icon">🔒</div>
+        <h4>Pago 100% seguro</h4>
+        <p>Aceptamos tarjetas, transferencia bancaria y pago contra entrega.</p>
+      </div>
+      <div>
+        <div class="ben-icon">✅</div>
+        <h4>Productos originales</h4>
+        <p>Todos nuestros cosméticos son certificados y 100% auténticos.</p>
+      </div>
+      <div>
+        <div class="ben-icon">🔄</div>
+        <h4>Devolución fácil</h4>
+        <p>¿No quedaste satisfecha? Te devolvemos tu dinero sin preguntas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── OFERTA ESPECIAL ── -->
+<section class="offer-banner" id="oferta">
+  <div class="tag" style="background:rgba(255,255,255,.2);color:#fff;">🔥 Oferta del día</div>
+  <h2>Kit de Cuidado Facial Completo</h2>
+  <p>Limpiador + Sérum + Crema hidratante + Protector solar — todo por solo <strong>$39.90</strong></p>
+  <div class="countdown">
+    <div class="cd-box"><strong id="cd-h">05</strong><span>horas</span></div>
+    <div class="cd-box"><strong id="cd-m">47</strong><span>minutos</span></div>
+    <div class="cd-box"><strong id="cd-s">12</strong><span>segundos</span></div>
+  </div>
+  <button class="btn-offer">¡Lo quiero ahora!</button>
+</section>
+
+<!-- ── TESTIMONIOS ── -->
+<section class="testimonials" id="testimonios">
+  <div class="container">
+    <div class="tag">Lo que dicen ellas</div>
+    <h2 class="section-title">Reseñas reales</h2>
+    <p class="section-sub">+5.000 clientas ya confían en Lumière</p>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p>"Compré el sérum de Vitamina C y en tres semanas noté una diferencia increíble. Mi piel luce más luminosa y las manchas han disminuido. ¡Totalmente recomendado!"</p>
+        <div class="test-author">
+          <div class="test-avatar">V</div>
+          <div>
+            <h5>Valeria M.</h5>
+            <span>Quito, Ecuador</span>
+          </div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p>"Me encanta la paleta de sombras, los colores son muy pigmentados y duran todo el día sin correrse. El envío llegó rapidísimo y el empaque estaba perfecto."</p>
+        <div class="test-author">
+          <div class="test-avatar">D</div>
+          <div>
+            <h5>Daniela R.</h5>
+            <span>Guayaquil, Ecuador</span>
+          </div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p>"Llevo 6 meses comprando aquí y siempre me sorprende la calidad. El labial mate se queda puesto incluso después de comer. Precios muy justos para Ecuador."</p>
+        <div class="test-author">
+          <div class="test-avatar">S</div>
+          <div>
+            <h5>Sofía L.</h5>
+            <span>Cuenca, Ecuador</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── NEWSLETTER ── -->
+<section class="newsletter">
+  <div class="tag" style="background:rgba(255,255,255,.15);color:#f5e8d3;">💌 Únete al club</div>
+  <h2>Recibe ofertas exclusivas</h2>
+  <p>Suscríbete y obtén <strong style="color:#f9dde5">15% de descuento</strong> en tu primera compra</p>
+  <div class="nl-form">
+    <input type="email" placeholder="tucorreo@email.com" />
+    <button>Suscribirme</button>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Lumière<span>.</span></div>
+      <p>Tu destino de belleza en Ecuador. Cosméticos originales, precios justos y entrega a todo el país.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Tienda</h5>
+      <ul>
+        <li>Maquillaje</li>
+        <li>Cuidado facial</li>
+        <li>Fragancias</li>
+        <li>Cabello</li>
+        <li>Uñas</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Ayuda</h5>
+      <ul>
+        <li>Seguimiento de pedido</li>
+        <li>Devoluciones</li>
+        <li>Métodos de pago</li>
+        <li>Preguntas frecuentes</li>
+        <li>Contacto</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Contáctanos</h5>
+      <ul>
+        <li>📞 +593 99 123 4567</li>
+        <li>✉️ hola@lumiere.ec</li>
+        <li>📍 Quito, Ecuador</li>
+        <li style="margin-top:.8rem">Lun – Vie: 9:00 – 18:00</li>
+        <li>Sáb: 9:00 – 13:00</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Lumière Beauty. Todos los derechos reservados.</span>
+    <div class="social-links">
+      <a href="#">📷</a>
+      <a href="#">📘</a>
+      <a href="#">🎵</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Cuenta regresiva ──────────────────────────────────────────────────
+  let totalSeconds = 5 * 3600 + 47 * 60 + 12;
+
+  function tick() {
+    if (totalSeconds <= 0) return;
+    totalSeconds--;
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  }
+  setInterval(tick, 1000);
+
+  // ── Carrito simple ────────────────────────────────────────────────────
+  let cartCount = 3;
+  const badge = document.querySelector('.cart-badge');
+
+  document.querySelectorAll('.btn-cart, .btn-add').forEach(btn => {
+    btn.addEventListener('click', () => {
+      cartCount++;
+      badge.textContent = cartCount;
+      btn.textContent = '✓ Agregado';
+      btn.style.background = '#4caf50';
+      setTimeout(() => {
+        btn.textContent = btn.classList.contains('btn-add') ? '🛒 Agregar al carrito' : '+ Agregar';
+        btn.style.background = '';
+      }, 1400);
+    });
+  });
+
+  // ── Newsletter ────────────────────────────────────────────────────────
+  document.querySelector('.nl-form button').addEventListener('click', () => {
+    const input = document.querySelector('.nl-form input');
+    if (!input.value.includes('@')) {
+      input.style.outline = '2px solid #e94560';
+      return;
+    }
+    input.style.outline = '';
+    input.value = '';
+    input.placeholder = '¡Gracias! Revisa tu correo 💌';
+  });
+</script>
+</body>
+</html>
