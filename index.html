@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3 en Raya</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Segoe UI', sans-serif;
@@ -20,41 +16,82 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
+      gap: 0.9rem;
+      padding: 1rem;
     }
 
     h1 {
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      letter-spacing: 2px;
+      font-size: 2.4rem;
+      letter-spacing: 3px;
       color: #e94560;
     }
 
+    /* ── Selector de modo ── */
+    .btn-group {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tog {
+      padding: 0.4rem 1.1rem;
+      background: #0f3460;
+      color: #eee;
+      border: 1px solid #a8dadc55;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tog:hover { background: #1a4a80; }
+    .tog.active { background: #e94560; border-color: #e94560; }
+
+    /* ── Opciones CPU (ocultas en PvP) ── */
+    #cpu-options {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #cpu-options.hidden { display: none; }
+
+    .opt-label {
+      font-size: 0.8rem;
+      color: #a8dadc;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ── Marcador ── */
     #scoreboard {
       display: flex;
       gap: 2rem;
-      margin-bottom: 1.2rem;
-      font-size: 1.1rem;
+      font-size: 1rem;
     }
 
     .score-item {
       text-align: center;
+      min-width: 60px;
     }
-
-    .score-item span {
-      display: block;
-      font-size: 1.8rem;
+    .score-item .label { color: #a8dadc; font-size: 0.85rem; }
+    .score-item .val {
+      font-size: 1.9rem;
       font-weight: bold;
       color: #e94560;
     }
 
+    /* ── Estado ── */
     #status {
-      font-size: 1.3rem;
-      margin-bottom: 1rem;
+      font-size: 1.25rem;
       min-height: 2rem;
       color: #a8dadc;
       font-weight: 600;
+      text-align: center;
     }
 
+    /* ── Tablero ── */
     #board {
       display: grid;
       grid-template-columns: repeat(3, 110px);
@@ -75,38 +112,27 @@
       transition: background 0.15s, transform 0.1s;
       user-select: none;
     }
-
     .cell:hover:not(.taken) {
       background: #0f3460;
       transform: scale(1.05);
     }
-
-    .cell.X {
-      color: #e94560;
-    }
-
-    .cell.O {
-      color: #a8dadc;
-    }
-
+    .cell.X { color: #e94560; }
+    .cell.O { color: #a8dadc; }
     .cell.winner {
       background: #0f3460;
       border-color: #e94560;
-      animation: pulse 0.6s ease-in-out infinite alternate;
+      animation: pulse 0.55s ease-in-out infinite alternate;
     }
 
     @keyframes pulse {
       from { transform: scale(1); }
-      to   { transform: scale(1.08); }
+      to   { transform: scale(1.09); }
     }
 
-    #controls {
-      margin-top: 1.5rem;
-      display: flex;
-      gap: 1rem;
-    }
+    /* ── Botones de acción ── */
+    #controls { display: flex; gap: 1rem; }
 
-    button {
+    button.action {
       padding: 0.6rem 1.4rem;
       border: none;
       border-radius: 8px;
@@ -115,57 +141,55 @@
       font-weight: 600;
       transition: opacity 0.15s;
     }
-
-    button:hover { opacity: 0.85; }
-
-    #btn-restart {
-      background: #e94560;
-      color: #fff;
-    }
-
-    #btn-reset-scores {
-      background: #0f3460;
-      color: #eee;
-      border: 1px solid #a8dadc;
-    }
-
-    #mode-selector {
-      margin-bottom: 1rem;
-      display: flex;
-      gap: 0.8rem;
-    }
-
-    .mode-btn {
-      padding: 0.4rem 1rem;
-      background: #0f3460;
-      color: #eee;
-      border: 1px solid #a8dadc;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-
-    .mode-btn.active {
-      background: #e94560;
-      border-color: #e94560;
-    }
+    button.action:hover { opacity: 0.85; }
+    #btn-restart       { background: #e94560; color: #fff; }
+    #btn-reset-scores  { background: #0f3460; color: #eee; border: 1px solid #a8dadc55; }
   </style>
 </head>
 <body>
+
   <h1>3 en Raya</h1>
 
-  <div id="mode-selector">
-    <button class="mode-btn active" id="btn-pvp">2 Jugadores</button>
-    <button class="mode-btn" id="btn-cpu">vs CPU</button>
+  <!-- Modo de juego -->
+  <div class="btn-group">
+    <button class="tog active" id="btn-pvp">2 Jugadores</button>
+    <button class="tog"        id="btn-cpu">vs CPU</button>
   </div>
 
+  <!-- Opciones exclusivas del modo CPU -->
+  <div id="cpu-options" class="hidden">
+    <span class="opt-label">Dificultad</span>
+    <div class="btn-group">
+      <button class="tog" id="diff-easy">Fácil</button>
+      <button class="tog active" id="diff-med">Normal</button>
+      <button class="tog" id="diff-hard">Difícil</button>
+    </div>
+    <span class="opt-label" style="margin-top:0.3rem">Empieza</span>
+    <div class="btn-group">
+      <button class="tog active" id="first-human">Tú (X)</button>
+      <button class="tog"        id="first-cpu">CPU (X)</button>
+    </div>
+  </div>
+
+  <!-- Marcador -->
   <div id="scoreboard">
-    <div class="score-item">X<span id="score-x">0</span></div>
-    <div class="score-item">Empates<span id="score-d">0</span></div>
-    <div class="score-item">O<span id="score-o">0</span></div>
+    <div class="score-item">
+      <div class="label" id="lbl-x">X</div>
+      <div class="val"   id="score-x">0</div>
+    </div>
+    <div class="score-item">
+      <div class="label">Empates</div>
+      <div class="val" id="score-d">0</div>
+    </div>
+    <div class="score-item">
+      <div class="label" id="lbl-o">O</div>
+      <div class="val"   id="score-o">0</div>
+    </div>
   </div>
 
   <div id="status">Turno de X</div>
 
+  <!-- Tablero -->
   <div id="board">
     <div class="cell" data-i="0"></div>
     <div class="cell" data-i="1"></div>
@@ -179,8 +203,8 @@
   </div>
 
   <div id="controls">
-    <button id="btn-restart">Reiniciar partida</button>
-    <button id="btn-reset-scores">Borrar marcador</button>
+    <button class="action" id="btn-restart">Reiniciar partida</button>
+    <button class="action" id="btn-reset-scores">Borrar marcador</button>
   </div>
 
   <script>
@@ -190,130 +214,212 @@
       [0,4,8],[2,4,6]
     ];
 
-    let board, current, gameOver, vsCPU;
-    let scores = { X: 0, O: 0, D: 0 };
+    // Estado
+    let board, current, gameOver;
+    let vsCPU    = false;
+    let diff     = 'med';   // 'easy' | 'med' | 'hard'
+    let cpuMark  = 'O';     // 'X' | 'O'
+    let humanMark= 'X';
+    let scores   = { X: 0, O: 0, D: 0 };
 
+    // DOM
     const cells     = document.querySelectorAll('.cell');
     const statusEl  = document.getElementById('status');
-    const scoreX    = document.getElementById('score-x');
-    const scoreO    = document.getElementById('score-o');
-    const scoreD    = document.getElementById('score-d');
-    const btnPvP    = document.getElementById('btn-pvp');
-    const btnCPU    = document.getElementById('btn-cpu');
+    const scoreXEl  = document.getElementById('score-x');
+    const scoreOEl  = document.getElementById('score-o');
+    const scoreDEl  = document.getElementById('score-d');
+    const lblX      = document.getElementById('lbl-x');
+    const lblO      = document.getElementById('lbl-o');
+    const cpuOpts   = document.getElementById('cpu-options');
 
+    // ── Inicializar partida ──────────────────────────────────────────────
     function init() {
       board    = Array(9).fill(null);
       current  = 'X';
       gameOver = false;
-      cells.forEach(c => {
-        c.textContent = '';
-        c.className = 'cell';
-      });
-      statusEl.textContent = `Turno de ${current}`;
+      cells.forEach(c => { c.textContent = ''; c.className = 'cell'; });
+      updateStatus();
+      if (vsCPU && cpuMark === 'X') scheduleCPU();
     }
 
+    function updateStatus() {
+      if (gameOver) return;
+      const name = vsCPU
+        ? (current === humanMark ? 'Tu turno' : 'CPU pensando…')
+        : `Turno de ${current}`;
+      statusEl.textContent = name;
+    }
+
+    // ── Comprobar ganador ────────────────────────────────────────────────
     function checkWinner(b) {
-      for (const [a, c, d] of WINS) {
-        if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a, c, d] };
+      for (const line of WINS) {
+        const [a, c, d] = line;
+        if (b[a] && b[a] === b[c] && b[a] === b[d])
+          return { winner: b[a], line };
       }
       if (b.every(v => v)) return { winner: 'draw' };
       return null;
     }
 
-    function render(idx, mark) {
+    // ── Renderizar celda ─────────────────────────────────────────────────
+    function renderCell(idx, mark) {
       const cell = cells[idx];
       cell.textContent = mark;
       cell.classList.add(mark, 'taken');
     }
 
+    // ── Fin de partida ───────────────────────────────────────────────────
     function endGame(result) {
       gameOver = true;
       if (result.winner === 'draw') {
         statusEl.textContent = '¡Empate!';
         scores.D++;
-        scoreD.textContent = scores.D;
+        scoreDEl.textContent = scores.D;
       } else {
-        statusEl.textContent = `¡Gana ${result.winner}!`;
+        const who = vsCPU
+          ? (result.winner === humanMark ? '¡Has ganado! 🎉' : '¡Gana la CPU!')
+          : `¡Gana ${result.winner}!`;
+        statusEl.textContent = who;
         result.line.forEach(i => cells[i].classList.add('winner'));
         scores[result.winner]++;
-        scoreX.textContent = scores.X;
-        scoreO.textContent = scores.O;
+        scoreXEl.textContent = scores.X;
+        scoreOEl.textContent = scores.O;
       }
     }
 
-    function cpuMove() {
-      const best = minimax(board, 'O');
-      board[best.idx] = 'O';
-      render(best.idx, 'O');
-      const result = checkWinner(board);
-      if (result) { endGame(result); return; }
-      current = 'X';
-      statusEl.textContent = `Turno de ${current}`;
+    // ── IA ───────────────────────────────────────────────────────────────
+    function randomEmpty(b) {
+      const empty = b.reduce((a, v, i) => (v ? a : [...a, i]), []);
+      return empty[Math.floor(Math.random() * empty.length)];
     }
 
-    function minimax(b, player) {
+    // minimax con alpha-beta pruning
+    function minimax(b, player, alpha, beta, depth) {
       const result = checkWinner(b);
       if (result) {
-        if (result.winner === 'O') return { score: 10 };
-        if (result.winner === 'X') return { score: -10 };
-        return { score: 0 };
+        if (result.winner === cpuMark)    return  10 - depth;
+        if (result.winner === humanMark)  return -10 + depth;
+        return 0;
       }
-      const moves = [];
-      b.forEach((v, i) => {
-        if (!v) {
-          b[i] = player;
-          const sub = minimax(b, player === 'O' ? 'X' : 'O');
-          moves.push({ idx: i, score: sub.score });
-          b[i] = null;
-        }
-      });
-      return moves.reduce((best, m) =>
-        player === 'O' ? (m.score > best.score ? m : best)
-                       : (m.score < best.score ? m : best)
-      );
+      const isMax = player === cpuMark;
+      let best = isMax ? -Infinity : Infinity;
+      let bestIdx = -1;
+      for (let i = 0; i < 9; i++) {
+        if (b[i]) continue;
+        b[i] = player;
+        const score = minimax(b, player === cpuMark ? humanMark : cpuMark, alpha, beta, depth + 1);
+        b[i] = null;
+        if (isMax ? score > best : score < best) { best = score; bestIdx = i; }
+        if (isMax) alpha = Math.max(alpha, best);
+        else       beta  = Math.min(beta,  best);
+        if (beta <= alpha) break;
+      }
+      return depth === 0 ? bestIdx : best;
     }
 
+    // Movimiento medio: bloquea/ataca pero con un 25 % de error
+    function medMove(b) {
+      if (Math.random() < 0.25) return randomEmpty(b);
+      return minimax(b, cpuMark, -Infinity, Infinity, 0);
+    }
+
+    function cpuChoose() {
+      if (diff === 'easy') return randomEmpty(board);
+      if (diff === 'med')  return medMove(board);
+      return minimax(board, cpuMark, -Infinity, Infinity, 0);
+    }
+
+    function scheduleCPU() {
+      setTimeout(() => {
+        if (gameOver) return;
+        const idx = cpuChoose();
+        board[idx] = cpuMark;
+        renderCell(idx, cpuMark);
+        const result = checkWinner(board);
+        if (result) { endGame(result); return; }
+        current = humanMark;
+        updateStatus();
+      }, 350);
+    }
+
+    // ── Clicks en el tablero ─────────────────────────────────────────────
     cells.forEach(cell => {
       cell.addEventListener('click', () => {
         const i = +cell.dataset.i;
         if (gameOver || board[i]) return;
+        if (vsCPU && current !== humanMark) return;
+
         board[i] = current;
-        render(i, current);
+        renderCell(i, current);
         const result = checkWinner(board);
         if (result) { endGame(result); return; }
+
         current = current === 'X' ? 'O' : 'X';
-        statusEl.textContent = `Turno de ${current}`;
-        if (vsCPU && current === 'O' && !gameOver) {
-          setTimeout(cpuMove, 300);
-        }
+        updateStatus();
+        if (vsCPU && current === cpuMark) scheduleCPU();
       });
     });
 
+    // ── Controles ────────────────────────────────────────────────────────
     document.getElementById('btn-restart').addEventListener('click', init);
 
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
       scores = { X: 0, O: 0, D: 0 };
-      scoreX.textContent = 0;
-      scoreO.textContent = 0;
-      scoreD.textContent = 0;
+      scoreXEl.textContent = 0;
+      scoreOEl.textContent = 0;
+      scoreDEl.textContent = 0;
       init();
     });
 
-    btnPvP.addEventListener('click', () => {
+    // Modo
+    document.getElementById('btn-pvp').addEventListener('click', () => {
       vsCPU = false;
-      btnPvP.classList.add('active');
-      btnCPU.classList.remove('active');
+      setActive('btn-pvp', ['btn-pvp','btn-cpu']);
+      cpuOpts.classList.add('hidden');
+      lblX.textContent = 'X'; lblO.textContent = 'O';
       init();
     });
-
-    btnCPU.addEventListener('click', () => {
+    document.getElementById('btn-cpu').addEventListener('click', () => {
       vsCPU = true;
-      btnCPU.classList.add('active');
-      btnPvP.classList.remove('active');
+      setActive('btn-cpu', ['btn-pvp','btn-cpu']);
+      cpuOpts.classList.remove('hidden');
+      updateLabels();
       init();
     });
 
-    vsCPU = false;
+    // Dificultad
+    ['easy','med','hard'].forEach(d => {
+      document.getElementById(`diff-${d}`).addEventListener('click', () => {
+        diff = d;
+        setActive(`diff-${d}`, ['diff-easy','diff-med','diff-hard']);
+        init();
+      });
+    });
+
+    // Quién empieza
+    document.getElementById('first-human').addEventListener('click', () => {
+      humanMark = 'X'; cpuMark = 'O';
+      setActive('first-human', ['first-human','first-cpu']);
+      updateLabels(); init();
+    });
+    document.getElementById('first-cpu').addEventListener('click', () => {
+      humanMark = 'O'; cpuMark = 'X';
+      setActive('first-cpu', ['first-human','first-cpu']);
+      updateLabels(); init();
+    });
+
+    // ── Utilidades ───────────────────────────────────────────────────────
+    function setActive(activeId, group) {
+      group.forEach(id => document.getElementById(id).classList.toggle('active', id === activeId));
+    }
+
+    function updateLabels() {
+      if (!vsCPU) return;
+      lblX.textContent = cpuMark === 'X' ? 'CPU' : 'Tú';
+      lblO.textContent = cpuMark === 'O' ? 'CPU' : 'Tú';
+    }
+
+    // Arranque
     init();
   </script>
 </body>
