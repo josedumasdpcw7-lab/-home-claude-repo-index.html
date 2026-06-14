@@ -1,320 +1,888 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-EC">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3 en Raya</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Calculadora pediátrica con referencias clínicas del Ecuador (MSP, CNMB, AIEPI): dosis de fármacos, líquidos, antropometría, signos vitales y esquema de vacunación." />
+<title>Calculadora Pediátrica · Ecuador</title>
+<style>
+  :root{
+    --azul:#0e7490;
+    --azul-2:#0891b2;
+    --azul-claro:#e0f2fe;
+    --teal:#14b8a6;
+    --tinta:#0f172a;
+    --gris:#475569;
+    --gris-2:#64748b;
+    --linea:#e2e8f0;
+    --fondo:#f1f5f9;
+    --blanco:#ffffff;
+    --ok:#16a34a;
+    --ok-bg:#dcfce7;
+    --alerta:#b91c1c;
+    --alerta-bg:#fee2e2;
+    --aviso:#b45309;
+    --aviso-bg:#fef3c7;
+    --sombra:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.06);
+    --radio:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--fondo);
+    color:var(--tinta);
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
 
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #1a1a2e;
-      color: #eee;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-    }
+  /* ---------- Encabezado ---------- */
+  header{
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul-2) 60%,var(--teal) 130%);
+    color:#fff;
+    padding:1.2rem 1rem 1.4rem;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 .25rem}
+  .brand{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+  .brand .logo{
+    font-size:2rem;line-height:1;background:rgba(255,255,255,.18);
+    width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+  }
+  .brand h1{font-size:1.5rem;letter-spacing:.3px}
+  .brand p{font-size:.85rem;opacity:.92;margin-top:.15rem}
+  .flag{font-size:.95rem}
 
-    h1 {
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      letter-spacing: 2px;
-      color: #e94560;
-    }
+  /* ---------- Aviso legal ---------- */
+  .disclaimer{
+    background:var(--aviso-bg);color:#7c2d12;border:1px solid #fcd34d;
+    border-radius:12px;padding:.7rem .9rem;margin:1rem auto 0;max-width:1080px;
+    font-size:.83rem;display:flex;gap:.6rem;align-items:flex-start;
+  }
+  .disclaimer b{color:#92400e}
+  .disclaimer .i{font-size:1.1rem;line-height:1.2}
 
-    #scoreboard {
-      display: flex;
-      gap: 2rem;
-      margin-bottom: 1.2rem;
-      font-size: 1.1rem;
-    }
+  /* ---------- Datos del paciente ---------- */
+  .paciente{
+    background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);
+    box-shadow:var(--sombra);padding:1rem;margin:1rem auto 0;max-width:1080px;
+  }
+  .paciente h2{font-size:1rem;color:var(--azul);display:flex;align-items:center;gap:.45rem;margin-bottom:.8rem}
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+  .campo{display:flex;flex-direction:column;gap:.3rem}
+  .campo label{font-size:.78rem;font-weight:600;color:var(--gris)}
+  .campo input,.campo select{
+    padding:.55rem .6rem;border:1px solid var(--linea);border-radius:9px;font-size:1rem;
+    background:#fff;color:var(--tinta);width:100%;
+  }
+  .campo input:focus,.campo select:focus{outline:2px solid var(--azul-claro);border-color:var(--azul-2)}
+  .dual{display:flex;gap:.4rem}
+  .dual input{flex:1}
+  .dual select{flex:0 0 90px}
+  .edad-resumen{font-size:.78rem;color:var(--gris-2);margin-top:.5rem;min-height:1rem}
 
-    .score-item {
-      text-align: center;
-    }
+  /* ---------- Navegación ---------- */
+  nav{
+    position:sticky;top:0;z-index:20;background:var(--fondo);
+    padding:.7rem 0 .4rem;margin-top:1rem;
+  }
+  .tabs{
+    display:flex;gap:.4rem;overflow-x:auto;max-width:1080px;margin:0 auto;padding:.15rem .25rem .35rem;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+  }
+  .tab{
+    flex:0 0 auto;padding:.55rem .9rem;border:1px solid var(--linea);background:#fff;
+    border-radius:999px;font-size:.86rem;font-weight:600;color:var(--gris);cursor:pointer;
+    white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:.35rem;
+  }
+  .tab:hover{border-color:var(--azul-2);color:var(--azul)}
+  .tab.active{background:var(--azul);border-color:var(--azul);color:#fff}
 
-    .score-item span {
-      display: block;
-      font-size: 1.8rem;
-      font-weight: bold;
-      color: #e94560;
-    }
+  /* ---------- Secciones ---------- */
+  main{max-width:1080px;margin:0 auto;padding:.5rem 1rem 3rem}
+  section{display:none;animation:fade .25s ease}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-    #status {
-      font-size: 1.3rem;
-      margin-bottom: 1rem;
-      min-height: 2rem;
-      color: #a8dadc;
-      font-weight: 600;
-    }
+  .card{
+    background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);
+    box-shadow:var(--sombra);padding:1.1rem;margin-bottom:1rem;
+  }
+  .card h3{font-size:1.05rem;color:var(--azul);margin-bottom:.25rem;display:flex;align-items:center;gap:.45rem}
+  .card .sub{font-size:.82rem;color:var(--gris-2);margin-bottom:.9rem}
+  .seccion-titulo{font-size:1.25rem;margin:.4rem 0 1rem;color:var(--tinta);display:flex;align-items:center;gap:.5rem}
+  .seccion-titulo small{font-weight:400;color:var(--gris-2);font-size:.8rem}
 
-    #board {
-      display: grid;
-      grid-template-columns: repeat(3, 110px);
-      grid-template-rows: repeat(3, 110px);
-      gap: 8px;
-    }
+  /* Resultados */
+  .resultado{
+    background:var(--azul-claro);border:1px solid #bae6fd;border-radius:11px;
+    padding:.8rem .9rem;margin-top:.6rem;
+  }
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem}
+  .res-item{background:#fff;border:1px solid #bae6fd;border-radius:10px;padding:.65rem .7rem}
+  .res-item .et{font-size:.72rem;color:var(--gris-2);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .res-item .va{font-size:1.35rem;font-weight:700;color:var(--azul);margin-top:.15rem}
+  .res-item .un{font-size:.78rem;color:var(--gris-2);font-weight:600}
+  .pill{display:inline-block;padding:.18rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.warn{background:var(--aviso-bg);color:var(--aviso)}
+  .pill.bad{background:var(--alerta-bg);color:var(--alerta)}
 
-    .cell {
-      background: #16213e;
-      border: 2px solid #0f3460;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-      user-select: none;
-    }
+  .nota{font-size:.8rem;color:var(--gris);background:#f8fafc;border-left:3px solid var(--azul-2);
+    padding:.55rem .7rem;border-radius:0 8px 8px 0;margin-top:.7rem}
+  .vacio{color:var(--gris-2);font-size:.9rem;font-style:italic;padding:.4rem 0}
 
-    .cell:hover:not(.taken) {
-      background: #0f3460;
-      transform: scale(1.05);
-    }
+  /* Tablas */
+  .tabla-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--linea)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:480px}
+  th,td{padding:.55rem .65rem;text-align:left;border-bottom:1px solid var(--linea)}
+  thead th{background:#f8fafc;color:var(--gris);font-size:.76rem;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:none}
+  tr.hl{background:#ecfeff}
+  tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--azul-2)}
 
-    .cell.X {
-      color: #e94560;
-    }
+  /* Medicamentos */
+  .med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem;margin-top:.3rem}
+  .med-card{border:1px solid var(--linea);border-radius:12px;padding:.85rem;background:#fff;transition:border-color .15s, box-shadow .15s}
+  .med-card:hover{border-color:var(--azul-2);box-shadow:var(--sombra)}
+  .med-card .cat{font-size:.7rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.4px}
+  .med-card h4{font-size:1rem;margin:.15rem 0 .35rem}
+  .med-card .pauta{font-size:.8rem;color:var(--gris)}
+  .med-dosis{margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--linea)}
+  .med-dosis .big{font-size:1.05rem;font-weight:700;color:var(--azul)}
+  .med-dosis .sm{font-size:.8rem;color:var(--gris)}
+  .pres-list{list-style:none;margin-top:.45rem;display:flex;flex-direction:column;gap:.25rem}
+  .pres-list li{font-size:.79rem;color:var(--gris);display:flex;justify-content:space-between;gap:.5rem;
+    background:#f8fafc;padding:.3rem .45rem;border-radius:7px}
+  .pres-list li b{color:var(--azul);white-space:nowrap}
+  .med-notas{font-size:.74rem;color:var(--gris-2);margin-top:.5rem;font-style:italic}
 
-    .cell.O {
-      color: #a8dadc;
-    }
+  .buscador{margin-bottom:.8rem}
+  .buscador input{width:100%;padding:.6rem .8rem;border:1px solid var(--linea);border-radius:10px;font-size:.95rem}
 
-    .cell.winner {
-      background: #0f3460;
-      border-color: #e94560;
-      animation: pulse 0.6s ease-in-out infinite alternate;
-    }
+  /* Botones */
+  .btns{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}
+  button.btn{
+    padding:.5rem 1rem;border:none;border-radius:9px;font-size:.88rem;font-weight:600;cursor:pointer;
+    background:var(--azul);color:#fff;transition:opacity .15s, transform .05s;
+  }
+  button.btn:hover{opacity:.9}
+  button.btn:active{transform:translateY(1px)}
+  button.btn.ghost{background:#fff;color:var(--azul);border:1px solid var(--azul-2)}
 
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to   { transform: scale(1.08); }
-    }
+  /* APGAR / scores */
+  .apgar-grid{display:grid;gap:.7rem}
+  .apgar-fila{display:grid;grid-template-columns:1.3fr 1fr;gap:.6rem;align-items:center;
+    border:1px solid var(--linea);border-radius:10px;padding:.6rem .7rem}
+  .apgar-fila .crit b{display:block;font-size:.9rem}
+  .apgar-fila .crit span{font-size:.74rem;color:var(--gris-2)}
+  .apgar-fila select{padding:.45rem;border:1px solid var(--linea);border-radius:8px;font-size:.85rem}
 
-    #controls {
-      margin-top: 1.5rem;
-      display: flex;
-      gap: 1rem;
-    }
+  /* Plan hidratación */
+  .planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin-top:.4rem}
+  .plan{border:1px solid var(--linea);border-radius:12px;padding:.85rem;background:#fff}
+  .plan h4{font-size:.95rem;margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
+  .plan.a{border-top:4px solid var(--ok)}
+  .plan.b{border-top:4px solid var(--aviso)}
+  .plan.c{border-top:4px solid var(--alerta)}
+  .plan ul{margin:.4rem 0 0 .9rem;font-size:.8rem;color:var(--gris)}
+  .plan li{margin-bottom:.2rem}
+  .plan .calc{margin-top:.5rem;font-size:.85rem;font-weight:700;color:var(--azul);background:var(--azul-claro);
+    padding:.4rem .55rem;border-radius:8px}
 
-    button {
-      padding: 0.6rem 1.4rem;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      cursor: pointer;
-      font-weight: 600;
-      transition: opacity 0.15s;
-    }
+  footer{text-align:center;font-size:.78rem;color:var(--gris-2);padding:1.5rem 1rem 2rem;max-width:1080px;margin:0 auto}
+  footer a{color:var(--azul-2)}
 
-    button:hover { opacity: 0.85; }
-
-    #btn-restart {
-      background: #e94560;
-      color: #fff;
-    }
-
-    #btn-reset-scores {
-      background: #0f3460;
-      color: #eee;
-      border: 1px solid #a8dadc;
-    }
-
-    #mode-selector {
-      margin-bottom: 1rem;
-      display: flex;
-      gap: 0.8rem;
-    }
-
-    .mode-btn {
-      padding: 0.4rem 1rem;
-      background: #0f3460;
-      color: #eee;
-      border: 1px solid #a8dadc;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-
-    .mode-btn.active {
-      background: #e94560;
-      border-color: #e94560;
-    }
-  </style>
+  @media (max-width:560px){
+    .brand h1{font-size:1.25rem}
+    .res-item .va{font-size:1.2rem}
+    .apgar-fila{grid-template-columns:1fr}
+  }
+</style>
 </head>
 <body>
-  <h1>3 en Raya</h1>
 
-  <div id="mode-selector">
-    <button class="mode-btn active" id="btn-pvp">2 Jugadores</button>
-    <button class="mode-btn" id="btn-cpu">vs CPU</button>
+<header>
+  <div class="wrap brand">
+    <div class="logo">🩺</div>
+    <div>
+      <h1>Calculadora Pediátrica <span class="flag">🇪🇨</span></h1>
+      <p>Herramienta de apoyo clínico · Referencias del Ecuador (MSP · CNMB · AIEPI · OMS)</p>
+    </div>
   </div>
+</header>
 
-  <div id="scoreboard">
-    <div class="score-item">X<span id="score-x">0</span></div>
-    <div class="score-item">Empates<span id="score-d">0</span></div>
-    <div class="score-item">O<span id="score-o">0</span></div>
+<div class="disclaimer">
+  <span class="i">⚠️</span>
+  <span><b>Uso educativo y de apoyo.</b> Esta herramienta no reemplaza el juicio clínico ni la prescripción profesional.
+  Verifique siempre las dosis, presentaciones y protocolos vigentes del Ministerio de Salud Pública (MSP) y del
+  Cuadro Nacional de Medicamentos Básicos (CNMB) antes de su aplicación. Los esquemas y rangos pueden actualizarse.</span>
+</div>
+
+<!-- Datos del paciente -->
+<div class="paciente">
+  <h2>👶 Datos del paciente</h2>
+  <div class="campos">
+    <div class="campo">
+      <label for="peso">Peso (kg)</label>
+      <input type="number" id="peso" inputmode="decimal" min="0" step="0.1" placeholder="Ej. 12.5" />
+    </div>
+    <div class="campo">
+      <label for="talla">Talla / longitud (cm)</label>
+      <input type="number" id="talla" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 86" />
+    </div>
+    <div class="campo">
+      <label for="edad">Edad</label>
+      <div class="dual">
+        <input type="number" id="edad" inputmode="decimal" min="0" step="1" placeholder="Ej. 24" />
+        <select id="edadUnidad">
+          <option value="dias">días</option>
+          <option value="meses" selected>meses</option>
+          <option value="anios">años</option>
+        </select>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="sexo">Sexo</label>
+      <select id="sexo">
+        <option value="">—</option>
+        <option value="M">Masculino</option>
+        <option value="F">Femenino</option>
+      </select>
+    </div>
   </div>
+  <div class="edad-resumen" id="edadResumen"></div>
+</div>
 
-  <div id="status">Turno de X</div>
-
-  <div id="board">
-    <div class="cell" data-i="0"></div>
-    <div class="cell" data-i="1"></div>
-    <div class="cell" data-i="2"></div>
-    <div class="cell" data-i="3"></div>
-    <div class="cell" data-i="4"></div>
-    <div class="cell" data-i="5"></div>
-    <div class="cell" data-i="6"></div>
-    <div class="cell" data-i="7"></div>
-    <div class="cell" data-i="8"></div>
+<!-- Navegación -->
+<nav>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-target="antropometria">📏 Antropometría</button>
+    <button class="tab" data-target="farmacos">💊 Dosis de fármacos</button>
+    <button class="tab" data-target="liquidos">💧 Líquidos e hidratación</button>
+    <button class="tab" data-target="signos">❤️ Signos vitales</button>
+    <button class="tab" data-target="vacunas">💉 Vacunación</button>
+    <button class="tab" data-target="apgar">🩺 APGAR</button>
   </div>
+</nav>
 
-  <div id="controls">
-    <button id="btn-restart">Reiniciar partida</button>
-    <button id="btn-reset-scores">Borrar marcador</button>
-  </div>
+<main>
 
-  <script>
-    const WINS = [
-      [0,1,2],[3,4,5],[6,7,8],
-      [0,3,6],[1,4,7],[2,5,8],
-      [0,4,8],[2,4,6]
-    ];
+  <!-- ====================== ANTROPOMETRÍA ====================== -->
+  <section id="antropometria" class="active">
+    <h2 class="seccion-titulo">📏 Antropometría <small>IMC · superficie corporal · peso estimado</small></h2>
 
-    let board, current, gameOver, vsCPU;
-    let scores = { X: 0, O: 0, D: 0 };
+    <div class="card">
+      <h3>Índice de masa corporal (IMC)</h3>
+      <p class="sub">Requiere peso y talla. La interpretación en pediatría se hace por edad y sexo (percentiles / puntuación Z de la OMS, adoptados por el MSP).</p>
+      <div id="imcOut"><p class="vacio">Ingrese peso y talla para calcular.</p></div>
+    </div>
 
-    const cells     = document.querySelectorAll('.cell');
-    const statusEl  = document.getElementById('status');
-    const scoreX    = document.getElementById('score-x');
-    const scoreO    = document.getElementById('score-o');
-    const scoreD    = document.getElementById('score-d');
-    const btnPvP    = document.getElementById('btn-pvp');
-    const btnCPU    = document.getElementById('btn-cpu');
+    <div class="card">
+      <h3>Superficie corporal (SC)</h3>
+      <p class="sub">Fórmula de Mosteller — útil para dosificación de algunos fármacos.</p>
+      <div id="scOut"><p class="vacio">Ingrese peso y talla para calcular.</p></div>
+    </div>
 
-    function init() {
-      board    = Array(9).fill(null);
-      current  = 'X';
-      gameOver = false;
-      cells.forEach(c => {
-        c.textContent = '';
-        c.className = 'cell';
-      });
-      statusEl.textContent = `Turno de ${current}`;
+    <div class="card">
+      <h3>Peso estimado por edad</h3>
+      <p class="sub">Solo para emergencias cuando no es posible pesar al niño/a (fórmulas APLS). Use el peso real siempre que pueda.</p>
+      <div id="pesoEstOut"><p class="vacio">Ingrese la edad para estimar.</p></div>
+    </div>
+  </section>
+
+  <!-- ====================== FÁRMACOS ====================== -->
+  <section id="farmacos">
+    <h2 class="seccion-titulo">💊 Dosificación de fármacos <small>según peso · referencia CNMB Ecuador</small></h2>
+
+    <div class="card">
+      <div id="farmacoAviso"></div>
+      <div class="buscador">
+        <input type="text" id="buscarMed" placeholder="🔎 Buscar medicamento (ej. paracetamol, amoxicilina…)" />
+      </div>
+      <div class="med-grid" id="medGrid"></div>
+      <div class="nota">
+        Las dosis se calculan con el peso ingresado. Las presentaciones corresponden a formas frecuentes en el Ecuador;
+        confirme concentración del producto disponible. <b>No exceda la dosis máxima diaria.</b> Redondee según la práctica clínica.
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== LÍQUIDOS ====================== -->
+  <section id="liquidos">
+    <h2 class="seccion-titulo">💧 Líquidos e hidratación <small>mantenimiento · planes AIEPI/MSP</small></h2>
+
+    <div class="card">
+      <h3>Líquidos de mantenimiento (Holliday-Segar)</h3>
+      <p class="sub">Requerimiento basal de líquidos en 24 horas según el peso.</p>
+      <div id="manteOut"><p class="vacio">Ingrese el peso para calcular.</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Planes de hidratación por diarrea (AIEPI / MSP)</h3>
+      <p class="sub">Estrategia según el grado de deshidratación. Use sales de rehidratación oral (SRO) de osmolaridad reducida (OMS).</p>
+      <div class="planes">
+        <div class="plan a">
+          <h4>🟢 Plan A · Sin deshidratación</h4>
+          <ul>
+            <li>Tratamiento en casa; más líquidos de lo habitual.</li>
+            <li>SRO después de cada deposición:</li>
+            <li>&lt; 2 años: 50–100 mL · ≥ 2 años: 100–200 mL.</li>
+            <li>Continuar alimentación y lactancia materna.</li>
+            <li>Zinc 10–14 días (ver fármacos).</li>
+          </ul>
+        </div>
+        <div class="plan b">
+          <h4>🟡 Plan B · Deshidratación leve/moderada</h4>
+          <ul><li>SRO <b>75 mL/kg</b> en 4 horas, en la unidad de salud.</li></ul>
+          <div class="calc" id="planBOut">Ingrese el peso…</div>
+          <ul><li>Reevaluar a las 4 h y reclasificar.</li></ul>
+        </div>
+        <div class="plan c">
+          <h4>🔴 Plan C · Deshidratación grave</h4>
+          <ul>
+            <li>Hospitalización · líquidos IV (Lactato Ringer o SS 0.9%).</li>
+            <li>Esquema 100 mL/kg:</li>
+          </ul>
+          <div class="calc" id="planCOut">Ingrese el peso…</div>
+          <ul>
+            <li>&lt;12 m: 30 mL/kg en 1 h + 70 mL/kg en 5 h.</li>
+            <li>≥12 m: 30 mL/kg en 30 min + 70 mL/kg en 2.5 h.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="nota">Esquema basado en los protocolos AIEPI adoptados por el MSP. Ante signos de shock, siga el manejo de emergencia con bolos según protocolo.</div>
+    </div>
+  </section>
+
+  <!-- ====================== SIGNOS VITALES ====================== -->
+  <section id="signos">
+    <h2 class="seccion-titulo">❤️ Signos vitales normales por edad <small>referencia PALS/AHA</small></h2>
+    <div class="card">
+      <h3>Rangos de referencia</h3>
+      <p class="sub">Se resalta la fila correspondiente a la edad ingresada. Frecuencia cardíaca (FC) en latidos/min, frecuencia respiratoria (FR) en respiraciones/min.</p>
+      <div class="tabla-wrap">
+        <table id="tablaSignos">
+          <thead>
+            <tr><th>Etapa</th><th>FC (lpm)</th><th>FR (rpm)</th><th>PAS mínima*</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="signosCalc"></div>
+      <div class="nota">*PAS mínima = límite inferior de presión arterial sistólica (hipotensión). En 1–10 años: 70 + (2 × edad en años) mmHg.
+        PAS normal estimada (P50) ≈ 90 + (2 × edad en años). La presión arterial debe interpretarse por edad, sexo y talla.</div>
+    </div>
+  </section>
+
+  <!-- ====================== VACUNAS ====================== -->
+  <section id="vacunas">
+    <h2 class="seccion-titulo">💉 Esquema Nacional de Vacunación <small>MSP · Ecuador</small></h2>
+    <div class="card">
+      <h3>Calendario por edad</h3>
+      <p class="sub">Se resaltan las dosis que corresponden hasta la edad ingresada (referencial). Confirme el esquema vigente del MSP.</p>
+      <div class="tabla-wrap">
+        <table id="tablaVacunas">
+          <thead><tr><th>Edad</th><th>Vacunas</th><th>Estado</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="nota">El Esquema Nacional de Vacunación del MSP puede actualizarse periódicamente (incorporación de nuevas vacunas, cambios de edad/dosis).
+        Esta tabla es referencial; verifique siempre la versión vigente y el carné de vacunación del paciente.</div>
+    </div>
+  </section>
+
+  <!-- ====================== APGAR ====================== -->
+  <section id="apgar">
+    <h2 class="seccion-titulo">🩺 Puntuación de APGAR <small>valoración del recién nacido</small></h2>
+    <div class="card">
+      <h3>Evaluación</h3>
+      <p class="sub">Se valora al minuto 1 y a los 5 minutos. Seleccione 0, 1 o 2 en cada criterio.</p>
+      <div class="apgar-grid" id="apgarGrid"></div>
+      <div class="resultado" style="margin-top:1rem">
+        <div class="res-grid">
+          <div class="res-item">
+            <div class="et">Puntuación total</div>
+            <div class="va"><span id="apgarTotal">0</span><span class="un"> / 10</span></div>
+          </div>
+          <div class="res-item">
+            <div class="et">Interpretación</div>
+            <div class="va" style="font-size:1rem"><span id="apgarInterp" class="pill ok">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="nota">Interpretación general: <b>7–10</b> estado tranquilizador · <b>4–6</b> moderadamente deprimido (requiere intervención) · <b>0–3</b> severamente deprimido (reanimación). La conducta de reanimación no debe esperar al puntaje.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Calculadora Pediátrica · Ecuador 🇪🇨 — herramienta de apoyo educativa. No sustituye la valoración médica.<br/>
+  Referencias: MSP del Ecuador, Cuadro Nacional de Medicamentos Básicos (CNMB), estrategia AIEPI, patrones de crecimiento OMS, PALS/AHA.
+</footer>
+
+<script>
+/* ============================================================
+   ESTADO DEL PACIENTE
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const state = { peso:null, talla:null, edadDias:null, edadMeses:null, edadAnios:null, sexo:"" };
+
+function fmt(n, dec=1){
+  if(n===null||n===undefined||isNaN(n)) return "—";
+  return Number(n).toLocaleString('es-EC',{minimumFractionDigits:0,maximumFractionDigits:dec});
+}
+
+function leerPaciente(){
+  const peso = parseFloat($("peso").value);
+  const talla = parseFloat($("talla").value);
+  const edad = parseFloat($("edad").value);
+  const unidad = $("edadUnidad").value;
+
+  state.peso = (peso>0) ? peso : null;
+  state.talla = (talla>0) ? talla : null;
+  state.sexo = $("sexo").value;
+
+  if(edad>=0 && !isNaN(edad)){
+    if(unidad==="dias"){ state.edadDias=edad; state.edadMeses=edad/30.4375; state.edadAnios=edad/365.25; }
+    else if(unidad==="meses"){ state.edadMeses=edad; state.edadDias=edad*30.4375; state.edadAnios=edad/12; }
+    else { state.edadAnios=edad; state.edadMeses=edad*12; state.edadDias=edad*365.25; }
+  } else {
+    state.edadDias=state.edadMeses=state.edadAnios=null;
+  }
+  actualizarResumenEdad();
+  recalcularTodo();
+}
+
+function actualizarResumenEdad(){
+  const el = $("edadResumen");
+  if(state.edadMeses===null){ el.textContent=""; return; }
+  const m = state.edadMeses;
+  let txt;
+  if(m<1) txt = `${Math.round(state.edadDias)} días`;
+  else if(m<24) txt = `${Math.floor(m)} meses (${(m/12).toFixed(1)} años)`;
+  else {
+    const a = Math.floor(state.edadAnios);
+    const mr = Math.round((state.edadAnios - a)*12);
+    txt = `${a} años${mr?` ${mr} meses`:""}`;
+  }
+  el.textContent = `🗓️ Edad equivalente: ${txt}`;
+}
+
+/* ============================================================
+   ANTROPOMETRÍA
+   ============================================================ */
+function calcAntropometria(){
+  // IMC
+  const imcOut = $("imcOut");
+  if(state.peso && state.talla){
+    const tm = state.talla/100;
+    const imc = state.peso/(tm*tm);
+    let clase = "Interpretar por edad/sexo (OMS)";
+    let pill = "warn";
+    if(state.edadAnios!==null && state.edadAnios>=2 && state.edadAnios<=19){
+      clase = "Comparar con tablas IMC/edad OMS (MSP)";
     }
+    imcOut.innerHTML = `
+      <div class="resultado"><div class="res-grid">
+        <div class="res-item"><div class="et">IMC</div><div class="va">${fmt(imc,1)}<span class="un"> kg/m²</span></div></div>
+        <div class="res-item"><div class="et">Clasificación</div><div class="va" style="font-size:.95rem"><span class="pill ${pill}">${clase}</span></div></div>
+      </div></div>
+      <div class="nota">En menores de 19 años el IMC se interpreta con las curvas <b>IMC para la edad</b> de la OMS por sexo
+      (bajo peso &lt; −2 DE · sobrepeso &gt; +1 DE · obesidad &gt; +2 DE). No use los puntos de corte de adultos.</div>`;
+  } else {
+    imcOut.innerHTML = `<p class="vacio">Ingrese peso y talla para calcular.</p>`;
+  }
 
-    function checkWinner(b) {
-      for (const [a, c, d] of WINS) {
-        if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a, c, d] };
-      }
-      if (b.every(v => v)) return { winner: 'draw' };
-      return null;
+  // Superficie corporal (Mosteller)
+  const scOut = $("scOut");
+  if(state.peso && state.talla){
+    const sc = Math.sqrt((state.peso*state.talla)/3600);
+    scOut.innerHTML = `
+      <div class="resultado"><div class="res-grid">
+        <div class="res-item"><div class="et">Superficie corporal</div><div class="va">${fmt(sc,2)}<span class="un"> m²</span></div></div>
+      </div></div>
+      <div class="nota">Mosteller: SC (m²) = √[(peso·kg × talla·cm) / 3600].</div>`;
+  } else {
+    scOut.innerHTML = `<p class="vacio">Ingrese peso y talla para calcular.</p>`;
+  }
+
+  // Peso estimado por edad (APLS)
+  const pe = $("pesoEstOut");
+  if(state.edadMeses!==null){
+    const m = state.edadMeses, a = state.edadAnios;
+    let est=null, formula="";
+    if(m<12){ est = 0.5*m + 4; formula="(0.5 × meses) + 4"; }
+    else if(a<6){ est = 2*a + 8; formula="(2 × años) + 8"; }
+    else if(a<=12){ est = 3*a + 7; formula="(3 × años) + 7"; }
+    if(est!==null){
+      pe.innerHTML = `
+        <div class="resultado"><div class="res-grid">
+          <div class="res-item"><div class="et">Peso estimado</div><div class="va">${fmt(est,1)}<span class="un"> kg</span></div></div>
+          <div class="res-item"><div class="et">Fórmula APLS</div><div class="va" style="font-size:.9rem">${formula}</div></div>
+        </div></div>
+        <div class="nota">Estimación de emergencia. Si dispone del peso real, utilícelo siempre para dosificar.</div>`;
+    } else {
+      pe.innerHTML = `<p class="vacio">Las fórmulas APLS aplican hasta los 12 años.</p>`;
     }
+  } else {
+    pe.innerHTML = `<p class="vacio">Ingrese la edad para estimar.</p>`;
+  }
+}
 
-    function render(idx, mark) {
-      const cell = cells[idx];
-      cell.textContent = mark;
-      cell.classList.add(mark, 'taken');
+/* ============================================================
+   MEDICAMENTOS (referencia CNMB Ecuador)
+   base "dosis" -> min/max en mg/kg/dosis ; base "dia" -> mg/kg/día
+   ============================================================ */
+const medicamentos = [
+  { nombre:"Paracetamol (acetaminofén)", cat:"Analgésico / Antipirético", base:"dosis",
+    min:10, max:15, tomas:4, frecuencia:"cada 6 h (4–6 h)", maxDosisMg:1000, maxDiaTexto:"60 mg/kg/día (máx 4 g/día)",
+    pres:[{n:"Jarabe 120 mg/5 mL", ml:24},{n:"Jarabe 160 mg/5 mL", ml:32},{n:"Gotas 100 mg/mL", ml:100},{n:"Tableta 500 mg", tab:500}],
+    notas:"Antipirético/analgésico de elección. Vigilar dosis acumulada." },
+
+  { nombre:"Ibuprofeno", cat:"AINE / Antipirético", base:"dosis",
+    min:5, max:10, tomas:3, frecuencia:"cada 6–8 h", maxDosisMg:400, maxDiaTexto:"40 mg/kg/día (máx 1.2 g/día)",
+    pres:[{n:"Jarabe 100 mg/5 mL", ml:20},{n:"Jarabe 200 mg/5 mL", ml:40},{n:"Tableta 400 mg", tab:400}],
+    notas:"A partir de los 6 meses. Administrar con alimentos." },
+
+  { nombre:"Amoxicilina", cat:"Antibiótico (penicilina)", base:"dia",
+    min:40, max:50, tomas:3, frecuencia:"cada 8 h", maxDiaTexto:"Dosis alta 80–90 mg/kg/día (otitis, neumonía)",
+    pres:[{n:"Suspensión 250 mg/5 mL", ml:50},{n:"Suspensión 500 mg/5 mL", ml:100}],
+    notas:"Dosis estándar 40–50 mg/kg/día; dosis alta 80–90 mg/kg/día en otitis media/neumonía." },
+
+  { nombre:"Amoxicilina + Ác. clavulánico", cat:"Antibiótico (penicilina + inhibidor)", base:"dia",
+    min:40, max:50, tomas:2, frecuencia:"cada 12 h", maxDiaTexto:"Calculado sobre el componente amoxicilina",
+    pres:[{n:"Susp 400/57 mg/5 mL", ml:80},{n:"Susp 250/62.5 mg/5 mL", ml:50}],
+    notas:"La dosis se calcula por la amoxicilina. Dosis alta 80–90 mg/kg/día en infecciones seleccionadas." },
+
+  { nombre:"Azitromicina", cat:"Antibiótico (macrólido)", base:"dia",
+    min:10, max:10, tomas:1, frecuencia:"cada 24 h × 3 días", maxDosisMg:500, maxDiaTexto:"Máx 500 mg/día",
+    pres:[{n:"Suspensión 200 mg/5 mL", ml:40}],
+    notas:"Alternativa: 10 mg/kg el día 1 y 5 mg/kg días 2–5." },
+
+  { nombre:"Cefalexina", cat:"Antibiótico (cefalosporina 1ª G)", base:"dia",
+    min:25, max:50, tomas:4, frecuencia:"cada 6–8 h", maxDiaTexto:"Hasta 100 mg/kg/día en infecciones graves",
+    pres:[{n:"Suspensión 250 mg/5 mL", ml:50}],
+    notas:"Infecciones de piel y tejidos blandos, ITU." },
+
+  { nombre:"Trimetoprim / Sulfametoxazol", cat:"Antibiótico (sulfa)", base:"dia",
+    min:8, max:10, tomas:2, frecuencia:"cada 12 h", maxDiaTexto:"Dosis expresada en trimetoprim (TMP)",
+    pres:[{n:"Susp 40/200 mg/5 mL", ml:8}],
+    notas:"Dosis calculada por TMP. No usar en < 2 meses." },
+
+  { nombre:"Claritromicina", cat:"Antibiótico (macrólido)", base:"dia",
+    min:15, max:15, tomas:2, frecuencia:"cada 12 h", maxDosisMg:500, maxDiaTexto:"Máx 500 mg/dosis",
+    pres:[{n:"Suspensión 250 mg/5 mL", ml:50}],
+    notas:"Alternativa en alergia a penicilina." },
+
+  { nombre:"Nitrofurantoína", cat:"Antibiótico urinario", base:"dia",
+    min:5, max:7, tomas:4, frecuencia:"cada 6 h", maxDiaTexto:"Para ITU no complicada (≥ 1 mes)",
+    pres:[{n:"Suspensión 25 mg/5 mL", ml:5}],
+    notas:"Profilaxis ITU: 1–2 mg/kg/día en dosis única nocturna." },
+
+  { nombre:"Loratadina", cat:"Antihistamínico", base:"fija",
+    frecuencia:"cada 24 h", maxDiaTexto:"< 30 kg: 5 mg/día · ≥ 30 kg: 10 mg/día",
+    pres:[{n:"Jarabe 5 mg/5 mL", ml:1},{n:"Tableta 10 mg", tab:10}],
+    notas:"Dosis fija por peso (no por mg/kg). A partir de 2 años." },
+
+  { nombre:"Cetirizina", cat:"Antihistamínico", base:"fija",
+    frecuencia:"cada 24 h", maxDiaTexto:"6 m–2 a: 2.5 mg · 2–6 a: 2.5–5 mg · > 6 a: 5–10 mg",
+    pres:[{n:"Jarabe 5 mg/5 mL", ml:1},{n:"Tableta 10 mg", tab:10}],
+    notas:"Dosis fija por grupo etario." },
+
+  { nombre:"Difenhidramina", cat:"Antihistamínico", base:"dia",
+    min:5, max:5, tomas:4, frecuencia:"cada 6–8 h", maxDosisMg:50, maxDiaTexto:"Máx 300 mg/día",
+    pres:[{n:"Jarabe 12.5 mg/5 mL", ml:2.5}],
+    notas:"Sedante. Evitar en lactantes pequeños." },
+
+  { nombre:"Prednisona / Prednisolona", cat:"Corticoide oral", base:"dia",
+    min:1, max:2, tomas:1, frecuencia:"cada 12–24 h", maxDosisMg:60, maxDiaTexto:"Máx 60 mg/día",
+    pres:[{n:"Sol. prednisolona 15 mg/5 mL", ml:3},{n:"Tableta 5 mg", tab:5},{n:"Tableta 20 mg", tab:20}],
+    notas:"Asma, crup, procesos inflamatorios. Cursos cortos." },
+
+  { nombre:"Dexametasona", cat:"Corticoide", base:"dosis",
+    min:0.15, max:0.6, tomas:1, frecuencia:"dosis única / cada 24 h", maxDosisMg:16, maxDiaTexto:"Crup: 0.15–0.6 mg/kg dosis única",
+    pres:[{n:"Sol. iny. 4 mg/mL", ml:4},{n:"Elixir 0.5 mg/5 mL", ml:0.1}],
+    notas:"Crup, edema, antiinflamatorio." },
+
+  { nombre:"Salbutamol (nebulización)", cat:"Broncodilatador", base:"dosis",
+    min:0.15, max:0.15, tomas:1, frecuencia:"según respuesta", maxDosisMg:5, maxDiaTexto:"Mín 2.5 mg · máx 5 mg por dosis",
+    pres:[{n:"Solución 5 mg/mL (0.5%)", ml:5}],
+    notas:"0.15 mg/kg/dosis (≈ 0.03 mL/kg de solución al 0.5%), diluir en SS. Crisis: ver protocolo." },
+
+  { nombre:"Sulfato de Zinc", cat:"Diarrea (AIEPI/MSP)", base:"fija",
+    frecuencia:"cada 24 h × 10–14 días", maxDiaTexto:"< 6 meses: 10 mg/día · ≥ 6 meses: 20 mg/día",
+    pres:[{n:"Jarabe 20 mg/5 mL", ml:4}],
+    notas:"Coadyuvante en diarrea aguda; reduce duración y recurrencia." },
+
+  { nombre:"Hierro elemental", cat:"Anemia / suplemento", base:"dia",
+    min:3, max:6, tomas:1, frecuencia:"cada 12–24 h", maxDiaTexto:"Anemia ferropénica (dosis terapéutica)",
+    pres:[{n:"Gotas 25 mg Fe/mL", ml:25},{n:"Jarabe 30 mg Fe/5 mL", ml:6}],
+    notas:"Profilaxis: 1–2 mg/kg/día. Administrar lejos de lácteos." },
+
+  { nombre:"Albendazol", cat:"Antiparasitario", base:"fija",
+    frecuencia:"dosis única (repetir según parásito)", maxDiaTexto:"1–2 a: 200 mg · > 2 a: 400 mg",
+    pres:[{n:"Suspensión 400 mg/10 mL", ml:40},{n:"Tableta 400 mg", tab:400}],
+    notas:"Desparasitación. En giardiasis puede requerir varios días." },
+
+  { nombre:"Ondansetrón", cat:"Antiemético", base:"dosis",
+    min:0.15, max:0.15, tomas:1, frecuencia:"según necesidad", maxDosisMg:8, maxDiaTexto:"Máx 8 mg/dosis",
+    pres:[{n:"Solución 4 mg/5 mL", ml:0.8},{n:"Tableta 4 mg", tab:4}],
+    notas:"Vómito asociado a gastroenteritis (uso seleccionado)." },
+
+  { nombre:"Metronidazol", cat:"Antibiótico / Antiparasitario", base:"dia",
+    min:15, max:30, tomas:3, frecuencia:"cada 8 h", maxDosisMg:500, maxDiaTexto:"Giardiasis/amebiasis según indicación",
+    pres:[{n:"Suspensión 250 mg/5 mL", ml:50}],
+    notas:"Giardiasis, amebiasis, infecciones por anaerobios." }
+];
+
+function calcMedDosis(m, peso){
+  // devuelve {linea, presHtml}
+  if(m.base==="fija"){
+    return { linea:`<span class="big">Dosis fija</span> <span class="sm">— ver pauta</span>`, presHtml:presFija(m) };
+  }
+  if(!peso){
+    return { linea:`<span class="sm">Ingrese el peso para calcular la dosis.</span>`, presHtml:"" };
+  }
+  let perDoseMin, perDoseMax, diaMin, diaMax;
+  if(m.base==="dosis"){
+    perDoseMin = m.min*peso; perDoseMax = m.max*peso;
+    diaMin = perDoseMin*m.tomas; diaMax = perDoseMax*m.tomas;
+  } else { // dia
+    diaMin = m.min*peso; diaMax = m.max*peso;
+    perDoseMin = diaMin/m.tomas; perDoseMax = diaMax/m.tomas;
+  }
+  // tope por dosis
+  let capNota = "";
+  if(m.maxDosisMg){
+    if(perDoseMin>m.maxDosisMg) perDoseMin=m.maxDosisMg;
+    if(perDoseMax>m.maxDosisMg){ perDoseMax=m.maxDosisMg; capNota=` (tope ${fmt(m.maxDosisMg,0)} mg)`; }
+  }
+  const rango = (a,b)=> (Math.abs(a-b)<0.01) ? `${fmt(a,1)}` : `${fmt(a,1)}–${fmt(b,1)}`;
+  const linea = `
+    <span class="sm">Por toma:</span> <span class="big">${rango(perDoseMin,perDoseMax)} mg</span>${capNota}<br/>
+    <span class="sm">Total diario: ${rango(diaMin,diaMax)} mg · ${m.frecuencia}</span>`;
+  return { linea, presHtml: presCalc(m, perDoseMin, perDoseMax) };
+}
+
+function presCalc(m, dMin, dMax){
+  if(!m.pres) return "";
+  const items = m.pres.map(p=>{
+    if(p.ml){ // líquido: mg/mL
+      const vMin=dMin/p.ml, vMax=dMax/p.ml;
+      const v = (Math.abs(vMin-vMax)<0.05)?`${fmt(vMin,1)} mL`:`${fmt(vMin,1)}–${fmt(vMax,1)} mL`;
+      return `<li><span>${p.n}</span><b>${v}</b></li>`;
+    } else { // tableta
+      const tMin=dMin/p.tab, tMax=dMax/p.tab;
+      const t = (Math.abs(tMin-tMax)<0.05)?`${fmt(tMin,2)} tab`:`${fmt(tMin,2)}–${fmt(tMax,2)} tab`;
+      return `<li><span>${p.n}</span><b>${t}</b></li>`;
     }
+  }).join("");
+  return `<ul class="pres-list">${items}</ul>`;
+}
+function presFija(m){
+  if(!m.pres) return "";
+  const items = m.pres.map(p=>`<li><span>${p.n}</span><b>—</b></li>`).join("");
+  return `<ul class="pres-list">${items}</ul>`;
+}
 
-    function endGame(result) {
-      gameOver = true;
-      if (result.winner === 'draw') {
-        statusEl.textContent = '¡Empate!';
-        scores.D++;
-        scoreD.textContent = scores.D;
-      } else {
-        statusEl.textContent = `¡Gana ${result.winner}!`;
-        result.line.forEach(i => cells[i].classList.add('winner'));
-        scores[result.winner]++;
-        scoreX.textContent = scores.X;
-        scoreO.textContent = scores.O;
-      }
+function renderMedicamentos(filtro=""){
+  const grid = $("medGrid");
+  const aviso = $("farmacoAviso");
+  if(state.peso){
+    aviso.innerHTML = `<div class="resultado" style="margin-top:0;margin-bottom:.8rem"><b>Peso usado para el cálculo:</b> ${fmt(state.peso,1)} kg</div>`;
+  } else {
+    aviso.innerHTML = `<div class="nota" style="margin-top:0;margin-bottom:.8rem">Ingrese el <b>peso</b> del paciente arriba para calcular automáticamente las dosis y volúmenes.</div>`;
+  }
+  const f = filtro.trim().toLowerCase();
+  const lista = medicamentos.filter(m => !f || m.nombre.toLowerCase().includes(f) || m.cat.toLowerCase().includes(f));
+  if(lista.length===0){ grid.innerHTML = `<p class="vacio">Sin resultados para “${filtro}”.</p>`; return; }
+  grid.innerHTML = lista.map(m=>{
+    const r = calcMedDosis(m, state.peso);
+    return `<div class="med-card">
+      <div class="cat">${m.cat}</div>
+      <h4>${m.nombre}</h4>
+      <div class="pauta">${m.base==="fija" ? m.maxDiaTexto : (
+        m.base==="dosis" ? `${fmtRange(m.min,m.max)} mg/kg/dosis · ${m.frecuencia}`
+                         : `${fmtRange(m.min,m.max)} mg/kg/día · ${m.frecuencia}`)}</div>
+      <div class="med-dosis">${r.linea}${r.presHtml}</div>
+      ${m.maxDiaTexto && m.base!=="fija" ? `<div class="med-notas">Máx: ${m.maxDiaTexto}</div>`:""}
+      ${m.notas ? `<div class="med-notas">${m.notas}</div>`:""}
+    </div>`;
+  }).join("");
+}
+function fmtRange(a,b){ return (Math.abs(a-b)<0.001)?`${a}`:`${a}–${b}`; }
+
+/* ============================================================
+   LÍQUIDOS
+   ============================================================ */
+function holliday(peso){
+  // mL/día
+  if(peso<=10) return peso*100;
+  if(peso<=20) return 1000 + (peso-10)*50;
+  return 1500 + (peso-20)*20;
+}
+function calcLiquidos(){
+  const mo=$("manteOut");
+  if(state.peso){
+    const dia = holliday(state.peso);
+    const hora = dia/24;
+    mo.innerHTML = `
+      <div class="resultado"><div class="res-grid">
+        <div class="res-item"><div class="et">Mantenimiento 24 h</div><div class="va">${fmt(dia,0)}<span class="un"> mL/día</span></div></div>
+        <div class="res-item"><div class="et">Velocidad</div><div class="va">${fmt(hora,1)}<span class="un"> mL/h</span></div></div>
+      </div></div>
+      <div class="nota">Regla 100/50/20: 100 mL/kg (primeros 10 kg) + 50 mL/kg (11–20 kg) + 20 mL/kg (&gt; 20 kg).</div>`;
+    $("planBOut").innerHTML = `SRO: <b>${fmt(75*state.peso,0)} mL</b> en 4 h (${fmt(75*state.peso/4,0)} mL/h aprox.)`;
+    $("planCOut").innerHTML = `Total IV: <b>${fmt(100*state.peso,0)} mL</b> (30 mL/kg = ${fmt(30*state.peso,0)} mL · 70 mL/kg = ${fmt(70*state.peso,0)} mL)`;
+  } else {
+    mo.innerHTML = `<p class="vacio">Ingrese el peso para calcular.</p>`;
+    $("planBOut").textContent = "Ingrese el peso…";
+    $("planCOut").textContent = "Ingrese el peso…";
+  }
+}
+
+/* ============================================================
+   SIGNOS VITALES
+   ============================================================ */
+const signos = [
+  { etapa:"Recién nacido (0–1 mes)", maxM:1, fc:"100–205", fr:"30–60", pas:"≥ 60" },
+  { etapa:"Lactante (1–12 meses)", maxM:12, fc:"100–180", fr:"30–53", pas:"≥ 70" },
+  { etapa:"Niño pequeño (1–2 años)", maxM:24, fc:"98–140", fr:"22–37", pas:"70 + 2×edad" },
+  { etapa:"Preescolar (3–5 años)", maxM:60, fc:"80–120", fr:"20–28", pas:"70 + 2×edad" },
+  { etapa:"Escolar (6–11 años)", maxM:132, fc:"75–118", fr:"18–25", pas:"70 + 2×edad" },
+  { etapa:"Adolescente (12–15 años)", maxM:192, fc:"60–100", fr:"12–20", pas:"≥ 90" }
+];
+function renderSignos(){
+  const tb = document.querySelector("#tablaSignos tbody");
+  let idx = -1;
+  if(state.edadMeses!==null){
+    idx = signos.findIndex(s => state.edadMeses < s.maxM);
+    if(idx===-1) idx = signos.length-1;
+  }
+  tb.innerHTML = signos.map((s,i)=>`
+    <tr class="${i===idx?'hl':''}">
+      <td>${s.etapa}</td><td>${s.fc}</td><td>${s.fr}</td><td>${s.pas} mmHg</td>
+    </tr>`).join("");
+
+  const calc=$("signosCalc");
+  if(state.edadAnios!==null && state.edadAnios>=1 && state.edadAnios<=10){
+    const a=state.edadAnios;
+    const pasNormal = 90 + 2*a;
+    const pasMin = 70 + 2*a;
+    calc.innerHTML = `
+      <div class="resultado" style="margin-top:.8rem"><div class="res-grid">
+        <div class="res-item"><div class="et">PAS estimada (P50)</div><div class="va">${fmt(pasNormal,0)}<span class="un"> mmHg</span></div></div>
+        <div class="res-item"><div class="et">PAS mínima (hipotensión)</div><div class="va">${fmt(pasMin,0)}<span class="un"> mmHg</span></div></div>
+      </div></div>`;
+  } else {
+    calc.innerHTML = "";
+  }
+}
+
+/* ============================================================
+   VACUNAS (Esquema MSP Ecuador - referencial)
+   ============================================================ */
+const vacunas = [
+  { edad:"Recién nacido", m:0, lista:["BCG (tuberculosis) — dosis única","HB (hepatitis B) — primeras 24 h"] },
+  { edad:"2 meses", m:2, lista:["Pentavalente (DPT+HB+Hib) — 1ª","fIPV (polio inactivada) — 1ª","Rotavirus — 1ª","Neumococo conjugada — 1ª"] },
+  { edad:"4 meses", m:4, lista:["Pentavalente — 2ª","fIPV — 2ª","Rotavirus — 2ª","Neumococo — 2ª"] },
+  { edad:"6 meses", m:6, lista:["Pentavalente — 3ª","bOPV (polio oral) — 3ª","Influenza — 1ª"] },
+  { edad:"7 meses", m:7, lista:["Influenza — 2ª"] },
+  { edad:"12 meses", m:12, lista:["SRP (sarampión, rubéola, parotiditis) — 1ª","Neumococo — refuerzo","Fiebre amarilla","Varicela"] },
+  { edad:"18 meses", m:18, lista:["DPT — 1er refuerzo","bOPV — 1er refuerzo","SRP — 2ª"] },
+  { edad:"5 años", m:60, lista:["DPT — 2º refuerzo","bOPV — 2º refuerzo"] },
+  { edad:"9 años (niñas)", m:108, lista:["VPH (virus del papiloma humano) — 2 dosis (0 y 6 meses)"] }
+];
+function renderVacunas(){
+  const tb = document.querySelector("#tablaVacunas tbody");
+  const em = state.edadMeses;
+  tb.innerHTML = vacunas.map(v=>{
+    let estado = `<span class="pill warn">Pendiente</span>`, cls="";
+    if(em!==null){
+      if(em >= v.m){ estado = `<span class="pill ok">Corresponde / aplicada</span>`; cls="hl"; }
+      else estado = `<span class="pill warn">Futura</span>`;
+    } else {
+      estado = `<span class="pill warn">—</span>`;
     }
+    return `<tr class="${cls}">
+      <td><b>${v.edad}</b></td>
+      <td>${v.lista.map(x=>`• ${x}`).join("<br/>")}</td>
+      <td>${estado}</td>
+    </tr>`;
+  }).join("");
+}
 
-    function cpuMove() {
-      const best = minimax(board, 'O');
-      board[best.idx] = 'O';
-      render(best.idx, 'O');
-      const result = checkWinner(board);
-      if (result) { endGame(result); return; }
-      current = 'X';
-      statusEl.textContent = `Turno de ${current}`;
-    }
+/* ============================================================
+   APGAR
+   ============================================================ */
+const apgarCrit = [
+  { k:"fc", t:"Frecuencia cardíaca", o:["Ausente","< 100 lpm","≥ 100 lpm"] },
+  { k:"resp", t:"Esfuerzo respiratorio", o:["Ausente","Llanto débil / irregular","Llanto vigoroso"] },
+  { k:"tono", t:"Tono muscular", o:["Flácido","Flexión leve","Movimiento activo"] },
+  { k:"reflejo", t:"Irritabilidad refleja", o:["Sin respuesta","Mueca","Tos / estornudo / llanto"] },
+  { k:"color", t:"Color de la piel", o:["Cianótico / pálido","Cuerpo rosado, extremidades azules","Totalmente rosado"] }
+];
+function renderApgar(){
+  const g=$("apgarGrid");
+  g.innerHTML = apgarCrit.map(c=>`
+    <div class="apgar-fila">
+      <div class="crit"><b>${c.t}</b><span>${c.o[0]} · ${c.o[1]} · ${c.o[2]}</span></div>
+      <select data-apgar="${c.k}">
+        <option value="0">0 — ${c.o[0]}</option>
+        <option value="1">1 — ${c.o[1]}</option>
+        <option value="2" selected>2 — ${c.o[2]}</option>
+      </select>
+    </div>`).join("");
+  g.querySelectorAll("select").forEach(s=>s.addEventListener("change", calcApgar));
+  calcApgar();
+}
+function calcApgar(){
+  let total=0;
+  document.querySelectorAll("[data-apgar]").forEach(s=> total+=parseInt(s.value,10));
+  $("apgarTotal").textContent = total;
+  const el=$("apgarInterp");
+  let txt, cls;
+  if(total>=7){ txt="Estado tranquilizador (7–10)"; cls="ok"; }
+  else if(total>=4){ txt="Moderadamente deprimido (4–6)"; cls="warn"; }
+  else { txt="Severamente deprimido (0–3)"; cls="bad"; }
+  el.className = `pill ${cls}`;
+  el.textContent = txt;
+}
 
-    function minimax(b, player) {
-      const result = checkWinner(b);
-      if (result) {
-        if (result.winner === 'O') return { score: 10 };
-        if (result.winner === 'X') return { score: -10 };
-        return { score: 0 };
-      }
-      const moves = [];
-      b.forEach((v, i) => {
-        if (!v) {
-          b[i] = player;
-          const sub = minimax(b, player === 'O' ? 'X' : 'O');
-          moves.push({ idx: i, score: sub.score });
-          b[i] = null;
-        }
-      });
-      return moves.reduce((best, m) =>
-        player === 'O' ? (m.score > best.score ? m : best)
-                       : (m.score < best.score ? m : best)
-      );
-    }
+/* ============================================================
+   ORQUESTACIÓN
+   ============================================================ */
+function recalcularTodo(){
+  calcAntropometria();
+  renderMedicamentos($("buscarMed").value);
+  calcLiquidos();
+  renderSignos();
+  renderVacunas();
+}
 
-    cells.forEach(cell => {
-      cell.addEventListener('click', () => {
-        const i = +cell.dataset.i;
-        if (gameOver || board[i]) return;
-        board[i] = current;
-        render(i, current);
-        const result = checkWinner(board);
-        if (result) { endGame(result); return; }
-        current = current === 'X' ? 'O' : 'X';
-        statusEl.textContent = `Turno de ${current}`;
-        if (vsCPU && current === 'O' && !gameOver) {
-          setTimeout(cpuMove, 300);
-        }
-      });
-    });
+// Navegación por pestañas
+$("tabs").addEventListener("click", e=>{
+  const btn = e.target.closest(".tab");
+  if(!btn) return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  btn.classList.add("active");
+  $(btn.dataset.target).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
 
-    document.getElementById('btn-restart').addEventListener('click', init);
+// Listeners de datos del paciente
+["peso","talla","edad","edadUnidad","sexo"].forEach(id=>{
+  $(id).addEventListener("input", leerPaciente);
+  $(id).addEventListener("change", leerPaciente);
+});
+$("buscarMed").addEventListener("input", e=> renderMedicamentos(e.target.value));
 
-    document.getElementById('btn-reset-scores').addEventListener('click', () => {
-      scores = { X: 0, O: 0, D: 0 };
-      scoreX.textContent = 0;
-      scoreO.textContent = 0;
-      scoreD.textContent = 0;
-      init();
-    });
-
-    btnPvP.addEventListener('click', () => {
-      vsCPU = false;
-      btnPvP.classList.add('active');
-      btnCPU.classList.remove('active');
-      init();
-    });
-
-    btnCPU.addEventListener('click', () => {
-      vsCPU = true;
-      btnCPU.classList.add('active');
-      btnPvP.classList.remove('active');
-      init();
-    });
-
-    vsCPU = false;
-    init();
-  </script>
+// Inicialización
+renderApgar();
+leerPaciente();
+</script>
 </body>
 </html>
